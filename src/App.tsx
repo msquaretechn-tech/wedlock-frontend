@@ -111,7 +111,8 @@ const AppContent = () => {
       });
       localStorage.setItem("fcmToken", token!);
     } else {
-      alert("You denied notification permission.");
+      // alert("You denied notification permission.");
+      console.log("You denied notification permission.");
     }
   }
 
@@ -135,7 +136,7 @@ const AppContent = () => {
       <ScrollToTop />
       {/* <ScreenCall></ScreenCall> */}
       {!shouldHideLayout && <Navbar />}
-            <div id="zego-call-container"></div> 
+      <div id="zego-call-container"></div>
       <Suspense fallback={<div className="flex justify-center items-center min-h-screen"><Loading /></div>}>
         <Routes>
           <Route path="/" element={isAuthenticated ? <Navigate to="/user-dashboard" replace /> : <Home />} />
