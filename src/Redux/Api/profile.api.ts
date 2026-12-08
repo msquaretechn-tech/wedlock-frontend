@@ -23,6 +23,14 @@ export interface ProfilePercentage {
       }),
     }),
 
+    updateGender: builder.mutation({
+      query: (data) => ({
+        url: 'profile/updateGender',
+        method: 'PUT',
+        body: data,
+      }),
+    }),
+
     updateFamilyDetails: builder.mutation({
       query: (data) => ({
         url: 'profile/updateFamilyDetails',
@@ -141,7 +149,7 @@ removeSensitiveInformation: builder.mutation<void, { fields?: string[] } | void>
 
  export const { useMyDetailsQuery,useUpdateEducationAndFinancialDetailsMutation,
   useUpdateFamilyDetailsMutation,useUpdateLocationDetailsMutation,
-  useUpdatePersonalBackgroundMutation,useUpdatePersonalDetailsMutation,
+  useUpdatePersonalBackgroundMutation,useUpdatePersonalDetailsMutation,useUpdateGenderMutation,
   useUpdateReligiousBackgroundMutation,useGetProfilesQuery,useUserByidMutation 
   ,useFilterProflesMutation,useFilterFieldCountQuery,useGetUserImageQuery,
   useGetProfilePercentageQuery,useContactNumberByUserIdQuery,useUpdateContactNumberMutation,
