@@ -1077,13 +1077,13 @@ export const Citizenship = [
 
 
 export const Income = [
-    { id: 1, name: "Up to AU$25,000" },
-    { id: 2, name: "AU$25,0000-AU$50,000" },
-    { id: 3, name: "AU$50,0000-AU$75,000" },
-    { id: 4, name: "AU$75,0000-AU$100,000" },
-    { id: 5, name: "AU$100,0000-AU$150,000" },
-    { id: 6, name: "AU$150,0000-AU$200,000" },
-    { id: 7, name: "More than AU$200,000" },
+    { id: 1, name: "Up to A$25,000" },
+    { id: 2, name: "A$25,000 - A$50,000" },
+    { id: 3, name: "A$50,000 - A$75,000" },
+    { id: 4, name: "A$75,000 - A$100,000" },
+    { id: 5, name: "A$100,000 - A$150,000" },
+    { id: 6, name: "A$150,000 - A$200,000" },
+    { id: 7, name: "More than A$200,000" },
 ]
 
 
