@@ -7,14 +7,6 @@ import { ZegoUIKitPrebuilt } from "@zegocloud/zego-uikit-prebuilt";
 import { onAuthStateChanged } from "firebase/auth";
 import { store } from "../../Redux/store";
 
-let isReloaded = false;
-
-const reloadOnce = () => {
-  if (isReloaded) return;
-  isReloaded = true;
-  window.location.reload();
-};
-
 type CallData = {
   from: string;
   fromName: string;
@@ -39,6 +31,7 @@ class CallService {
 
   private hasJoinedCall = false;
   private isJoiningRoom = false;
+  private isCleaningUp = false;
   private modalOpen = false;
   private callTimeout?: NodeJS.Timeout;
   private callDurationTimer?: any;
@@ -147,49 +140,47 @@ class CallService {
   }
 
   private storeCurrentPageState() {
-    // Save body styles to restore later
     this.originalBodyStyles = {
       overflow: document.body.style.overflow,
       margin: document.body.style.margin,
       padding: document.body.style.padding
     };
 
-    // Save scroll position
     this.previousScrollPosition = window.scrollY;
 
-    // Create a hidden container with the current page content
-    const container = document.createElement('div');
-    container.id = 'original-page-container';
-    container.style.display = 'none';
-    container.innerHTML = document.body.innerHTML;
-    document.body.appendChild(container);
+    // Hide existing top-level elements without destroying React DOM
+    Array.from(document.body.children).forEach((el) => {
+      const htmlEl = el as HTMLElement;
+      if (htmlEl.id === 'zego-call-container' || htmlEl.classList.contains('call-snackbar')) return;
+      if (htmlEl.dataset.callHidden !== 'true') {
+        htmlEl.dataset.callPrevDisplay = htmlEl.style.display || '';
+        htmlEl.dataset.callHidden = 'true';
+        htmlEl.style.display = 'none';
+      }
+    });
   }
 
   private restorePreviousPage() {
-    // Remove call container if exists
     const callContainer = document.getElementById('zego-call-container');
     if (callContainer) callContainer.remove();
 
-    // Remove any modals
     const modals = document.querySelectorAll('[data-call-service-modal]');
     modals.forEach(modal => modal.remove());
 
-    // Restore original content if we saved it
-    const originalContainer = document.getElementById('original-page-container');
-    if (originalContainer) {
-      document.body.innerHTML = originalContainer.innerHTML;
-      originalContainer.remove();
-    }
+    // Restore hidden top-level elements cleanly
+    document.querySelectorAll('[data-call-hidden="true"]').forEach((el) => {
+      const htmlEl = el as HTMLElement;
+      htmlEl.style.display = htmlEl.dataset.callPrevDisplay || '';
+      delete htmlEl.dataset.callPrevDisplay;
+      delete htmlEl.dataset.callHidden;
+    });
 
-    // Restore body styles
     document.body.style.overflow = this.originalBodyStyles.overflow;
     document.body.style.margin = this.originalBodyStyles.margin;
     document.body.style.padding = this.originalBodyStyles.padding;
 
-    // Restore scroll position
     window.scrollTo(0, this.previousScrollPosition);
 
-    // Clear stored state
     this.previousPageContent = null;
     this.previousScrollPosition = 0;
   }
@@ -230,6 +221,10 @@ class CallService {
               }
               break;
             case "accepted":
+              if (this.callTimeout) {
+                clearTimeout(this.callTimeout);
+                this.callTimeout = undefined;
+              }
               if (this.closeModal) this.closeModal();
               this.showSnackbar("Call accepted", "success");
               this.joinRoom(callData.roomId, callData.type === "video");
@@ -421,11 +416,15 @@ class CallService {
   }
 
   private async endCall(receiverId?: string) {
-    if (receiverId) await update(ref(db, `calls/${receiverId}`), { status: "ended" });
-    if (this.userId) await update(ref(db, `calls/${this.userId}`), { status: "ended" });
-    this.cleanUp();
-        reloadOnce();
-
+    if (this.isCleaningUp) return;
+    const targetReceiverId = receiverId || this.currentReceiverId;
+    try {
+      if (targetReceiverId) await update(ref(db, `calls/${targetReceiverId}`), { status: "ended" });
+      if (this.userId) await update(ref(db, `calls/${this.userId}`), { status: "ended" });
+    } catch (err) {
+      console.warn("[CallService] Error updating endCall status:", err);
+    }
+    await this.cleanUp();
   }
 
   private async fetchZegoTokenFromBackend(roomId: string): Promise<{ appID: number; kitToken: string; userID: string }> {
@@ -514,11 +513,8 @@ class CallService {
       return;
     }
 
-    // Store current page state before taking over
+    // Hide React UI behind full-screen call container (never clear body innerHTML)
     this.storeCurrentPageState();
-
-    // Prepare the body for full-screen call
-    document.body.innerHTML = '';
     document.body.style.margin = '0';
     document.body.style.padding = '0';
     document.body.style.overflow = 'hidden';
@@ -549,13 +545,14 @@ class CallService {
       // Call header with info and controls
       const header = document.createElement('div');
       header.style.cssText = `
-        padding: 16px;
-        background: rgba(0,0,0,0.7);
+        padding: 12px 16px;
+        background: rgba(0,0,0,0.85);
         color: white;
         display: flex;
         justify-content: space-between;
         align-items: center;
-        z-index: 1;
+        z-index: 2;
+        flex-shrink: 0;
       `;
 
       const title = document.createElement('div');
@@ -578,6 +575,17 @@ class CallService {
       header.appendChild(title);
       header.appendChild(endButton);
       container.appendChild(header);
+
+      const zegoRoot = document.createElement('div');
+      zegoRoot.id = 'zego-prebuilt-root';
+      Object.assign(zegoRoot.style, {
+        flex: '1',
+        width: '100%',
+        height: 'calc(100vh - 56px)',
+        position: 'relative',
+      });
+      container.appendChild(zegoRoot);
+
       document.body.appendChild(container);
 
       this.clearCallDurationTimer();
@@ -594,8 +602,6 @@ class CallService {
         this.callDurationTimer = setTimeout(() => {
           this.showSnackbar(`Your ${callLimitMinutes}-minute call limit for this profile has ended.`, 'info');
           this.endCall(this.currentReceiverId);
-          this.restorePreviousPage();
-          reloadOnce();
         }, callLimitSeconds * 1000);
 
         if (callLimitSeconds > 60) {
@@ -608,7 +614,7 @@ class CallService {
       }
 
       this.zegoInstance.joinRoom({
-        container: container,
+        container: zegoRoot,
         scenario: { mode: ZegoUIKitPrebuilt.OneONoneCall },
         turnOnCameraWhenJoining: isVideo,
         showRoomTimer: true,
@@ -619,21 +625,20 @@ class CallService {
         showMyCameraToggleButton: isVideo,
         showAudioVideoSettingsButton: isVideo,
         onLeaveRoom: () => {
-          this.endCall(this.currentReceiverId);
-          this.restorePreviousPage();
-          reloadOnce();
+          if (!this.isCleaningUp) {
+            this.endCall(this.currentReceiverId);
+          }
         },
         onUserLeave: () => {
           this.showSnackbar('Other user left the call', 'info');
-          this.endCall(this.currentReceiverId);
-          this.restorePreviousPage();
-          reloadOnce();
+          if (!this.isCleaningUp) {
+            this.endCall(this.currentReceiverId);
+          }
         },
       });
     } catch (error) {
       console.error("[CallService] Error joining room:", error);
       this.showSnackbar("Failed to start call. Please try again.", "error");
-      this.restorePreviousPage();
       this.cleanUp();
     }
   }
@@ -650,29 +655,49 @@ class CallService {
   }
 
   private async cleanUp() {
-    if (this.zegoInstance) {
-      try {
-        this.zegoInstance.destroy();
-      } catch (err) {
-        console.warn("Error leaving Zego room:", err);
+    if (this.isCleaningUp) return;
+    this.isCleaningUp = true;
+
+    try {
+      if (this.closeModal) {
+        try {
+          this.closeModal();
+        } catch {
+          // ignore
+        }
+        this.closeModal = undefined;
       }
+
+      const instance = this.zegoInstance;
       this.zegoInstance = undefined;
+      if (instance) {
+        try {
+          instance.destroy();
+        } catch (err) {
+          console.warn("Error leaving Zego room:", err);
+        }
+      }
+
+      this.restorePreviousPage();
+
+      const receiverToRemove = this.currentReceiverId;
+      if (this.userId) await remove(ref(db, `calls/${this.userId}`)).catch(() => {});
+      if (receiverToRemove) await remove(ref(db, `calls/${receiverToRemove}`)).catch(() => {});
+    } finally {
+      this.isCalling = false;
+      this.isCaller = false;
+      this.hasJoinedCall = false;
+      this.isJoiningRoom = false;
+      this.modalOpen = false;
+      this.currentRoomId = undefined;
+      this.currentReceiverId = undefined;
+      if (this.callTimeout) {
+        clearTimeout(this.callTimeout);
+        this.callTimeout = undefined;
+      }
+      this.clearCallDurationTimer();
+      this.isCleaningUp = false;
     }
-
-    this.restorePreviousPage();
-
-    if (this.userId) await remove(ref(db, `calls/${this.userId}`));
-    if (this.currentReceiverId) await remove(ref(db, `calls/${this.currentReceiverId}`));
-
-    this.isCalling = false;
-    this.isCaller = false;
-    this.hasJoinedCall = false;
-    this.isJoiningRoom = false;
-    this.modalOpen = false;
-    this.currentRoomId = undefined;
-    this.currentReceiverId = undefined;
-    if (this.callTimeout) clearTimeout(this.callTimeout);
-    this.clearCallDurationTimer();
   }
 
   private clearCallDurationTimer() {
