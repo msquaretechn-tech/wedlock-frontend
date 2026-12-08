@@ -130,8 +130,8 @@ const Connections = () => {
   
 
   return (
-    <div className="p-4 md:p-10">
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-10">
+    <div>
+      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
           <h1 className="font-semibold text-[19px]">My Connections </h1>
           <p className="text-[#475467] mt-2">Manage your connections, sent requests, and profile views</p>
@@ -172,7 +172,7 @@ const Connections = () => {
       </div>
 
       <div className="mt-10">
-        <div className="grid gap-10 lg:gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 3xl:grid-cols-4">
+        <div className="grid gap-10 lg:gap-20 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 3xl:grid-cols-4">
           {isLoading ? (
             new Array(4).fill(0).map((_, i) => <SkeletonCard key={i} />)
           ) : items.length > 0 ? (
