@@ -38,6 +38,7 @@ class CallService {
   private isCalling = false;
 
   private hasJoinedCall = false;
+  private isJoiningRoom = false;
   private modalOpen = false;
   private callTimeout?: NodeJS.Timeout;
   private callDurationTimer?: any;
@@ -427,15 +428,88 @@ class CallService {
 
   }
 
-  private joinRoom(roomId: string, isVideo: boolean) {
-    if (this.hasJoinedCall) return;
+  private async fetchZegoTokenFromBackend(roomId: string): Promise<{ appID: number; kitToken: string; userID: string }> {
+    const baseUrl = import.meta.env.VITE_BASE_URL || "https://api.wedlock.com.au";
+    let accessToken: string | undefined = store.getState()?.userReducer?.accessToken ?? undefined;
 
-    const appID = Number(import.meta.env.VITE_ZEGO_APP_ID);
-    const serverSecret = import.meta.env.VITE_ZEGO_SERVER_SECRET;
+    const requestToken = async (token?: string) => {
+      return fetch(`${baseUrl}/api/v1/call/generate-zego-token`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: token } : {}),
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          roomID: roomId,
+          userID: this.userId,
+        }),
+      });
+    };
 
-    if (!appID || isNaN(appID) || !serverSecret) {
-      console.error("[CallService] Missing Zego credentials - VITE_ZEGO_APP_ID:", import.meta.env.VITE_ZEGO_APP_ID, "VITE_ZEGO_SERVER_SECRET:", serverSecret ? "present" : "MISSING");
+    let res = await requestToken(accessToken);
+
+    if (res.status === 401) {
+      try {
+        const refreshRes = await fetch(`${baseUrl}/api/v1/user/refresh`, {
+          method: "GET",
+          credentials: "include",
+        });
+        if (refreshRes.ok) {
+          const refreshData = await refreshRes.json();
+          if (refreshData?.accessToken) {
+            accessToken = refreshData.accessToken;
+          }
+          res = await requestToken(accessToken);
+        }
+      } catch (refreshErr) {
+        console.warn("[CallService] Token refresh failed:", refreshErr);
+      }
+    }
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data?.kitToken || !data?.appID) {
+      throw new Error(data?.message || `Failed to fetch Zego token (${res.status})`);
+    }
+
+    return {
+      appID: Number(data.appID),
+      kitToken: data.kitToken,
+      userID: data.userID || this.userId!,
+    };
+  }
+
+  private async joinRoom(roomId: string, isVideo: boolean) {
+    if (this.hasJoinedCall || this.isJoiningRoom) return;
+    this.isJoiningRoom = true;
+
+    let token = "";
+    try {
+      const envAppID = Number(import.meta.env.VITE_ZEGO_APP_ID);
+      const envServerSecret = import.meta.env.VITE_ZEGO_SERVER_SECRET;
+
+      if (envAppID && !isNaN(envAppID) && envServerSecret) {
+        token = ZegoUIKitPrebuilt.generateKitTokenForTest(
+          envAppID,
+          envServerSecret,
+          roomId,
+          this.userId!,
+          this.userName!
+        );
+      } else {
+        const { appID, kitToken, userID } = await this.fetchZegoTokenFromBackend(roomId);
+        token = ZegoUIKitPrebuilt.generateKitTokenForProduction(
+          appID,
+          kitToken,
+          roomId,
+          userID,
+          this.userName || "User"
+        );
+      }
+    } catch (credErr: any) {
+      console.error("[CallService] Unable to initialize Zego credentials:", credErr?.message || credErr);
       this.showSnackbar("Call service configuration error. Please contact support.", "error");
+      this.isJoiningRoom = false;
       this.cleanUp();
       return;
     }
@@ -450,15 +524,8 @@ class CallService {
     document.body.style.overflow = 'hidden';
 
     try {
-      const token = ZegoUIKitPrebuilt.generateKitTokenForTest(
-        appID,
-        serverSecret,
-        roomId,
-        this.userId!,
-        this.userName!
-      );
-
       this.hasJoinedCall = true;
+      this.isJoiningRoom = false;
       this.zegoInstance = ZegoUIKitPrebuilt.create(token);
 
       if (!this.zegoInstance) {
@@ -600,6 +667,7 @@ class CallService {
     this.isCalling = false;
     this.isCaller = false;
     this.hasJoinedCall = false;
+    this.isJoiningRoom = false;
     this.modalOpen = false;
     this.currentRoomId = undefined;
     this.currentReceiverId = undefined;
