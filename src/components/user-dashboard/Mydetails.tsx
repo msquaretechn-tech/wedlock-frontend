@@ -4,7 +4,8 @@ import ManagePhotosModal from "../photos/ManagePhotosModal";
 import { Gauge, gaugeClasses } from "@mui/x-charts/Gauge";
 import { FaEdit } from "react-icons/fa";
 // import { Link } from "react-router-dom";
-import { Switch, Modal, Select } from "antd";
+import { Switch } from "antd";
+// import { Modal, Select } from "antd"; // needed for the gender edit (currently disabled)
 import { CiMap } from "react-icons/ci";
 import { IoLanguage } from "react-icons/io5";
 // import {setNotificationData} from "../../Redux/Reducers/user.reducer";
@@ -13,7 +14,7 @@ import { FaSmoking } from "react-icons/fa";
 import { FaWineGlassAlt } from "react-icons/fa";
 import Loading from "../Loading";
 import { FaUserGraduate } from "react-icons/fa";
-import { useMyDetailsQuery, useUpdateGenderMutation, useGetProfilePercentageQuery, useRemoveSensitiveInformationMutation } from "../../Redux/Api/profile.api";
+import { useMyDetailsQuery, useGetProfilePercentageQuery, useRemoveSensitiveInformationMutation } from "../../Redux/Api/profile.api";
 import { useDispatch } from "react-redux";
 import "../../font.css";
 import ReligiouModel from "../user-dashboard-model/ReligiousModel";
@@ -76,9 +77,9 @@ setIsLocationBackground(myDetails.toggleStatus.location_details);
 }, [myDetails]); // Runs whenever `myDetails` updates
 const [Percentage, setProfilePercentage] = useState(0);
 const [managePhotosOpen, setManagePhotosOpen] = useState(false);
-const [genderModalOpen, setGenderModalOpen] = useState(false);
-const [newGender, setNewGender] = useState<string>("Man");
-const [updateGender, { isLoading: isGenderSaving }] = useUpdateGenderMutation();
+// const [genderModalOpen, setGenderModalOpen] = useState(false);
+// const [newGender, setNewGender] = useState<string>("Man");
+// const [updateGender, { isLoading: isGenderSaving }] = useUpdateGenderMutation();
 const { data: myDetailsData, isLoading: isLoading, refetch: refetchMyDetails } = useMyDetailsQuery
 <any>
 ();
@@ -363,6 +364,7 @@ return (
                   <div className="my-auto justify-center self-stretch whitespace-nowrap rounded-[100px] bg-orange-100 px-3 py-1.5 text-center capitalize tracking-normal">
                      {myDetails?.basic_and_lifestyle?.gender}
                   </div>
+                  {/* Gender edit (disabled for now)
                   <button
                      type="button"
                      aria-label="Change gender"
@@ -403,6 +405,7 @@ return (
                         ]}
                         />
                   </Modal>
+                  */}
                   <div className="my-auto justify-center self-stretch whitespace-nowrap rounded-[100px] bg-orange-100 px-3 py-1.5 text-center capitalize tracking-normal">
                      {myDetails?.basic_and_lifestyle?.age}
                   </div>
