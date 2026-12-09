@@ -138,8 +138,8 @@ const Match: React.FC<MatchProps> = ({ userId }) => {
       });
 
       getStatus(userId);
-    } catch (error) {
-      toast.error("Failed to create connection. Please try again later.");
+    } catch (error: any) {
+      toast.error(error?.data?.message || "Failed to create connection. Please try again later.");
     }
   }, [create, sendNotification, profileData, notificationData, user?.userId, getStatus]);
 

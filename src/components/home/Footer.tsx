@@ -111,8 +111,8 @@ const Footer = () => {
                 </Link>
               </li> */}
                <li>
-                <Link to="/help" className="hover:text-[#007EAF]">
-                  Help
+                <Link to="/faqs" className="hover:text-[#007EAF]">
+                  FAQs
                 </Link>
               </li>
               <li>
@@ -173,7 +173,7 @@ const Footer = () => {
             <h3 className="font-Proxima-Nova-Bold text-lg mb-4">Social</h3>
             <div className="flex gap-5 text-2xl">
               <a
-                href="https://www.facebook.com/profile.php?id=61569605309016"
+                href="https://www.facebook.com/wedlock.com.au/"
                 target="_blank"
                 rel="noreferrer"
                 className="hover:text-[#007EAF]"

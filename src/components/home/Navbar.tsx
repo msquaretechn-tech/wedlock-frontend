@@ -79,27 +79,14 @@ const Navbar: React.FC = () => {
   return (
     <>
       <div
-        className={`absolute navbar z-50 w-full h-auto 3xl:px-32 7xl:px-32 8xl:px-32 xl:px-10 text-white ${isBlueBgRoute ? "bg-[#007eb0] h-20" : "bg-black/30"
-          }`}
+        className={`fixed top-0 left-0 navbar z-50 w-full h-auto 3xl:px-32 7xl:px-32 8xl:px-32 xl:px-10 text-white ${isBlueBgRoute ? "bg-[#007eb0] h-20" : "bg-black/80"
+  }`}
       >
         <WhatsAppButton />
         <div className={`${isBlueBgRoute ? " " : " bg-[#007eb0] "}`}></div>
         <div className="flex justify-between items-center container w-full m-auto">
           <div className="flex items-center justify-between w-full">
-            {/* <div className="text-white hidden md:flex flex-1 pt-20 lg:pt-0  justify-start ml-12">
-              <ul className="flex gap-5 text-[22px] font-Proxima-Nova-SemiBold">
-                <li>
-                  <Link to="/mission" className="text-[20px]" >Mission</Link>
-                </li>
-                <li>
-                  <Link to="/advice" className="text-[20px]" >Advice</Link>
-                </li>
-                <li>
-                  <Link to="/help" className="text-[20px]" >Help</Link>
-                </li>
-
-              </ul>
-            </div> */}
+            
             <div className="flex justify-center ">
               <Link to={"/"}>
                 {/* Logo with tagline on dark headers; the tagline is blue text and would vanish on the blue header, so those pages keep the logo without it */}
@@ -118,7 +105,26 @@ const Navbar: React.FC = () => {
                 )}
               </Link>
             </div>
-            <div className="flex gap-5 items-center justify-end flex-1 pt-2">
+
+            <div className="text-white hidden md:flex pt-20 lg:pt-0">
+              <ul className="flex gap-8 text-[22px] font-Proxima-Nova-SemiBold">
+                <li>
+                  <Link to="/services" className="text-[20px]" >Services</Link>
+                </li>
+                <li>
+                  <Link to="/about-us" className="text-[20px]" >About Us</Link>
+                </li>
+                <li>
+                  <Link to="/blogs" className="text-[20px]" >Blogs</Link>
+                </li>
+                 <li>
+                  <Link to="/contact-us" className="text-[20px]" >Contact Us</Link>
+                </li>
+
+              </ul>
+            </div>
+            
+            <div className="flex justify-center items-center gap-5 pt-2">
               {accessToken ? (
                 <button className="flex items-center justify-center md:gap-3 md:text-[24px] text-white md:rounded-full rounded-3xl border-white font-bold border md:w-[170px] md:h-[69px] px-3 hidden">
                   Dashboard
