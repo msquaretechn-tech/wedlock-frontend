@@ -27,6 +27,11 @@ export default function useSeo() {
 
     document.title = seo.title;
     upsert("meta", "name", "description", "content", seo.description);
+    if (seo.keywords) {
+      upsert("meta", "name", "keywords", "content", seo.keywords);
+    } else {
+      document.head.querySelector('meta[name="keywords"]')?.remove();
+    }
     upsert("meta", "name", "robots", "content", noindex ? "noindex, nofollow" : "index, follow");
     upsert("link", "rel", "canonical", "href", url);
     upsert("meta", "property", "og:title", "content", seo.title);

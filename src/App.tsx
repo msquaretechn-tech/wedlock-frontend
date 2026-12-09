@@ -53,6 +53,7 @@ const Qualification = lazy(() => import("./pages/forms/QualificationDetails"));
 const Success = lazy(() => import("./pages/forms/SuccessPage"));
 const UserDashboard = lazy(() => import("./pages/user-dashboard/UserDashboard"));
 const Profile = lazy(() => import("./pages/profile/Profile"));
+const Blogs = lazy(() => import("./pages/blogs/Blogs"));
 const Sucessfull = lazy(() => import("./pages/sucessfull/Sucessfull"));
 const Exclusive = lazy(() => import("./pages/exclusive-matching/exclusive"));
 const Cancel = lazy(() => import("./pages/paymentCancelPage/PaymentCancelPage"));
@@ -144,6 +145,7 @@ const AppContent = () => {
           <Route path="/" element={isAuthenticated ? <Navigate to="/user-dashboard" replace /> : <Home />} />
           <Route path="/mission" element={<Mission />} />
           <Route path="/advice" element={<Advice />} />
+          <Route path="/blogs" element={<Blogs />} />
           <Route path="/help" element={<Help />} />
           <Route path="/login" element={<Login />} />
           <Route path="/subscription-tiers" element={<Comparison />} />

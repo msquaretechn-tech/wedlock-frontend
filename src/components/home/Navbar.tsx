@@ -25,6 +25,7 @@ const Navbar: React.FC = () => {
   const isBlueBgRoute = [
     "/mission",
     "/advice",
+    "/blogs",
     "/help",
     "/legal",
     "/security",
