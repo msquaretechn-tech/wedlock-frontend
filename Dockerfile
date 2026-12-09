@@ -37,4 +37,5 @@ RUN apk add --no-cache curl tzdata && \
 EXPOSE 5173
 
 # Command to run the application
-CMD ["npx", "serve", "-s", "dist", "-l", "5173"]
+# NOTE: no "-s" flag: per-page SEO files + dist/serve.json (generated at build) handle routing
+CMD ["npx", "serve", "dist", "-l", "5173"]
