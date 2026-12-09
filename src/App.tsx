@@ -10,6 +10,7 @@ import { useGetUserSubscriptionStatusQuery } from "./Redux/Api/checkout.api";
 import { setUserType } from "./Redux/Reducers/user.reducer";
 import Suspended from "./pages/user-dashboard/Suspended";
 import Navbar from "./components/home/Navbar";
+import useSeo from "./seo/useSeo";
 import Footer from "./components/home/Footer";
 import Loading from "./components/Loading";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -59,6 +60,7 @@ const ChildSafety = lazy(() => import("./pages/child-safefty/ChildSafety"));
 const DeleteAccount = lazy(() => import("./pages/delete-account/DeleteAccount"));
 
 const AppContent = () => {
+  useSeo();
   const location = useLocation();
   const dispatch = useDispatch();
   const { accessToken, refreshToken, user } = useSelector((state: RootState) => state.userReducer);
