@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /help
+
+Sitemap: https://wedlock.com.au/sitemap.xml

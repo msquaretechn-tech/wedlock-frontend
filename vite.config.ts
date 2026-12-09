@@ -64,8 +64,25 @@ function prerenderSeo(): Plugin {
   };
 }
 
+// `npm run dev`: same idea, rendered per request so view-source shows the page's own tags locally too.
+function devSeo(): Plugin {
+  return {
+    name: 'dev-seo',
+    apply: 'serve',
+    transformIndexHtml: {
+      order: 'pre',
+      handler(html, ctx) {
+        const raw = ctx.originalUrl ?? '/';
+        const pathname = new URL(raw, 'http://localhost').pathname;
+        const route = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+        return renderHtml(html, route, SEO_BY_PATH[route] ?? DEFAULT_SEO);
+      },
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), prerenderSeo()],
+  plugins: [react(), devSeo(), prerenderSeo()],
   optimizeDeps: {
     exclude: ['firebase-admin', 'google-auth-library'],
   },
