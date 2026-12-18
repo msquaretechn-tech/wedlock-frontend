@@ -67,7 +67,7 @@ const Mission = () => {
   <h2 className="text-2xl font-semibold mb-4 text-[#007EAF]">
     Inclusivity
   </h2>
-  <p className="text-[#42526B] sm:mt-4 text-sm sm:text-base text-center px-2 sm:px-4">
+  <p className="mb-4 text-[#42526B]">
     We are committed to inclusivity, creating a space where all individuals can find their perfect match, regardless of their cultural background or personal preferences.
   </p>
 </div>

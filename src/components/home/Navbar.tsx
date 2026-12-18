@@ -125,7 +125,7 @@ const Navbar: React.FC = () => {
               </ul>
             </div>
             
-            <div className="flex justify-center items-center gap-5 pt-2 mt-8">
+            <div className="flex justify-center items-center gap-5 pt-2  mt-0 md:mt-6">
               {accessToken ? (
                 <button className="flex items-center justify-center md:gap-3 md:text-[24px] text-white md:rounded-full rounded-3xl border-white font-bold border md:w-[170px] md:h-[69px] px-3 hidden">
                   Dashboard
