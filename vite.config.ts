@@ -8,20 +8,32 @@ const SITE_URL = 'https://wedlock.com.au';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
-// Writes the page's own title/description/keywords/robots/canonical into the HTML itself,
+// Writes the page's own title/description/keywords/robots/canonical/OG/Twitter tags into the HTML itself,
 // so "view-source", Google's first pass and link previews see them without running JS.
 function renderHtml(template: string, route: string, seo: SeoData): string {
   const noindex = NOINDEX_PREFIXES.some((p) => route === p || route.startsWith(p + '/'));
-  const url = SITE_URL + route;
+  const url = SITE_URL + (route === '/' ? '/' : route);
+  const ogImage = seo.ogImage ?? DEFAULT_SEO.ogImage!;
+  const siteName = seo.siteName ?? DEFAULT_SEO.siteName!;
+
   const tags = [
     `<meta name="description" content="${esc(seo.description)}" />`,
     seo.keywords ? `<meta name="keywords" content="${esc(seo.keywords)}" />` : '',
     `<meta name="robots" content="${noindex ? 'noindex, nofollow' : 'index, follow'}" />`,
     `<link rel="canonical" href="${url}" />`,
+    `<!-- Open Graph Tags -->`,
+    `<meta property="og:type" content="website" />`,
+    `<meta property="og:url" content="${url}" />`,
     `<meta property="og:title" content="${esc(seo.title)}" />`,
     `<meta property="og:description" content="${esc(seo.description)}" />`,
-    `<meta property="og:url" content="${url}" />`,
-    `<meta property="og:type" content="website" />`,
+    `<meta property="og:image" content="${esc(ogImage)}" />`,
+    `<meta property="og:site_name" content="${esc(siteName)}" />`,
+    `<!-- Twitter Card Tags -->`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:url" content="${url}" />`,
+    `<meta name="twitter:title" content="${esc(seo.title)}" />`,
+    `<meta name="twitter:description" content="${esc(seo.description)}" />`,
+    `<meta name="twitter:image" content="${esc(ogImage)}" />`,
   ].filter(Boolean).join('\n  ');
 
   return template

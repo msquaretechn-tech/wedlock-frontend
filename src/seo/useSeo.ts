@@ -24,6 +24,8 @@ export default function useSeo() {
     const seo = SEO_BY_PATH[path] ?? DEFAULT_SEO;
     const noindex = NOINDEX_PREFIXES.some((p) => path === p || path.startsWith(p + "/"));
     const url = SITE_URL + (path === "/" ? "/" : path);
+    const ogImage = seo.ogImage ?? DEFAULT_SEO.ogImage!;
+    const siteName = seo.siteName ?? DEFAULT_SEO.siteName!;
 
     document.title = seo.title;
     upsert("meta", "name", "description", "content", seo.description);
@@ -34,9 +36,20 @@ export default function useSeo() {
     }
     upsert("meta", "name", "robots", "content", noindex ? "noindex, nofollow" : "index, follow");
     upsert("link", "rel", "canonical", "href", url);
+
+    // Open Graph Tags
+    upsert("meta", "property", "og:type", "content", "website");
+    upsert("meta", "property", "og:url", "content", url);
     upsert("meta", "property", "og:title", "content", seo.title);
     upsert("meta", "property", "og:description", "content", seo.description);
-    upsert("meta", "property", "og:url", "content", url);
-    upsert("meta", "property", "og:type", "content", "website");
+    upsert("meta", "property", "og:image", "content", ogImage);
+    upsert("meta", "property", "og:site_name", "content", siteName);
+
+    // Twitter Card Tags
+    upsert("meta", "name", "twitter:card", "content", "summary_large_image");
+    upsert("meta", "name", "twitter:url", "content", url);
+    upsert("meta", "name", "twitter:title", "content", seo.title);
+    upsert("meta", "name", "twitter:description", "content", seo.description);
+    upsert("meta", "name", "twitter:image", "content", ogImage);
   }, [pathname]);
 }
